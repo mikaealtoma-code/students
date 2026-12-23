@@ -1,0 +1,665 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f5f4d">
+<title>مستر ميخائيل · إدارة الطلاب</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#12211d;
+    --muted:#6b7a75;
+    --bg:#f2f5f2;
+    --card:#ffffff;
+    --line:#e5ebe6;
+    --primary:#0f5f4d;
+    --primary-2:#137a62;
+    --primary-soft:#e6f2ed;
+    --amber:#d99a2b;
+    --amber-soft:#fbf1dd;
+    --danger:#bf4a42;
+    --danger-soft:#fbe9e7;
+    --ok:#1e8a5f;
+    --shadow:0 1px 2px rgba(16,40,32,.06), 0 6px 18px rgba(16,40,32,.05);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{
+    font-family:'Cairo',system-ui,-apple-system,'Segoe UI',Tahoma,sans-serif;
+    background:#e8ede8;color:var(--ink);
+    font-size:15px;line-height:1.6;
+  }
+  #app{max-width:430px;margin:0 auto;min-height:100vh;background:var(--bg);position:relative;overflow-x:hidden}
+  button{font-family:inherit;font-size:inherit;cursor:pointer;border:0;background:none;color:inherit}
+  input{font-family:inherit;font-size:inherit}
+  h1,h2,h3,h4{margin:0;font-weight:700;line-height:1.35}
+  p{margin:0}
+  .num{font-feature-settings:"tnum";letter-spacing:.2px}
+
+  /* ---------- app bar ---------- */
+  .appbar{
+    position:sticky;top:0;z-index:30;
+    background:linear-gradient(135deg,#0f5f4d 0%,#137a62 100%);
+    color:#fff;padding:14px 16px 16px;
+    border-radius:0 0 20px 20px;
+    display:flex;align-items:center;gap:11px;
+    box-shadow:0 8px 20px rgba(15,95,77,.18);
+  }
+  .logo{
+    width:42px;height:42px;border-radius:13px;flex:0 0 auto;
+    background:linear-gradient(160deg,#e3ad57,#c1842b);
+    color:#3a2405;display:flex;align-items:center;justify-content:center;
+    font-weight:800;font-size:20px;box-shadow:inset 0 -2px 6px rgba(0,0,0,.15);
+  }
+  .brand-txt{flex:1;min-width:0}
+  .brand-txt h1{font-size:17px;font-weight:700}
+  .brand-txt p{font-size:12px;opacity:.82;margin-top:1px}
+  .appbar .icon-btn{
+    width:36px;height:36px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    background:rgba(255,255,255,.14);color:#fff;flex:0 0 auto;
+  }
+  .appbar .icon-btn:active{background:rgba(255,255,255,.26)}
+  .appbar.slim{padding-bottom:14px}
+  .appbar.slim .title{font-size:17px;font-weight:700;flex:1}
+  .appbar .sub{font-size:12px;opacity:.82}
+
+  /* ---------- layout ---------- */
+  .content{padding:14px 14px 104px;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+  .card.tight{padding:10px}
+  .row{display:flex;align-items:center;gap:10px}
+  .between{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .muted{color:var(--muted)}
+  .small{font-size:12.5px}
+  .tiny{font-size:11.5px}
+  .section-title{font-size:13px;font-weight:700;color:var(--muted);padding:2px 4px 0;display:flex;justify-content:space-between;align-items:center}
+  .link{color:var(--primary);font-weight:700;font-size:12.5px}
+
+  /* ---------- trial banner ---------- */
+  .trial{
+    display:flex;gap:8px;align-items:center;
+    background:var(--amber-soft);border:1px solid #f0dcb4;color:#7a5312;
+    border-radius:12px;padding:8px 11px;font-size:12px;font-weight:600;
+  }
+
+  /* ---------- greeting ---------- */
+  .greet h2{font-size:20px;font-weight:800}
+  .greet p{font-size:13px;color:var(--muted);margin-top:2px}
+
+  /* ---------- stats ---------- */
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .stat{background:#fff;border:1px solid var(--line);border-radius:15px;padding:12px;box-shadow:var(--shadow)}
+  .stat .k{font-size:12px;color:var(--muted);display:flex;align-items:center;gap:6px}
+  .stat .k svg{width:15px;height:15px;flex:0 0 auto;opacity:.9}
+  .stat .v{font-size:23px;font-weight:800;margin-top:4px;letter-spacing:.3px}
+  .stat .v span{font-size:13px;font-weight:600;color:var(--muted)}
+  .stat .d{font-size:11.5px;margin-top:2px}
+  .up{color:var(--ok)}
+  .down{color:var(--danger)}
+
+  /* ---------- session card ---------- */
+  .session{
+    background:linear-gradient(140deg,#0f5f4d,#16836a);
+    color:#fff;border:0;border-radius:18px;padding:16px;box-shadow:0 10px 24px rgba(15,95,77,.22);
+  }
+  .session .tag{display:inline-block;background:rgba(255,255,255,.16);border-radius:999px;padding:2px 9px;font-size:11px;font-weight:600}
+  .session h3{font-size:17px;margin-top:9px}
+  .session .meta{font-size:12.5px;opacity:.88;margin-top:3px}
+  .session .btn{margin-top:13px;background:#fff;color:#0f5f4d;font-weight:800;border-radius:12px;padding:11px;width:100%;text-align:center}
+
+  /* ---------- buttons ---------- */
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;border-radius:12px;padding:10px 14px;font-weight:700;font-size:13.5px;transition:transform .06s}
+  .btn:active{transform:scale(.985)}
+  .btn.primary{background:var(--primary);color:#fff}
+  .btn.ghost{background:#fff;border:1px solid var(--line);color:var(--ink)}
+  .btn.soft{background:var(--primary-soft);color:var(--primary)}
+  .btn.warn{background:var(--amber-soft);color:#8a5a12}
+  .btn.block{width:100%}
+  .btn.sm{padding:7px 11px;font-size:12.5px;border-radius:10px}
+
+  /* ---------- search / chips ---------- */
+  .search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:13px;padding:10px 12px;box-shadow:var(--shadow)}
+  .search input{border:0;outline:0;flex:1;background:transparent;color:var(--ink)}
+  .search input::placeholder{color:#9aa8a3}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:1px 1px 3px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{white-space:nowrap;background:#fff;border:1px solid var(--line);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;color:#46564f}
+  .chip.on{background:var(--primary);border-color:var(--primary);color:#fff}
+
+  /* ---------- student rows ---------- */
+  .list{background:#fff;border:1px solid var(--line);border-radius:16px;overflow:hidden;box-shadow:var(--shadow)}
+  .srow{display:flex;align-items:center;gap:11px;padding:11px 13px;border-bottom:1px solid #f0f4f1;width:100%;text-align:right}
+  .srow:last-child{border-bottom:0}
+  .srow:active{background:#f7faf8}
+  .avatar{
+    width:42px;height:42px;border-radius:50%;flex:0 0 auto;display:flex;align-items:center;justify-content:center;
+    color:#fff;font-weight:700;font-size:15px;
+  }
+  .avatar.lg{width:64px;height:64px;font-size:23px;border-radius:20px}
+  .srow .who{flex:1;min-width:0}
+  .srow .who b{display:block;font-size:14.5px;font-weight:700}
+  .srow .who span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .badge{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
+  .badge.ok{background:var(--primary-soft);color:#0d5a48}
+  .badge.late{background:var(--danger-soft);color:#a3392f}
+  .badge.mid{background:var(--amber-soft);color:#8a5a12}
+  .chev{color:#b7c3bd;font-size:18px}
+
+  /* ---------- attendance toggles ---------- */
+  .att-row{display:flex;align-items:center;gap:10px;padding:10px 13px;border-bottom:1px solid #f0f4f1}
+  .att-row:last-child{border-bottom:0}
+  .seg{display:flex;background:#f0f4f1;border-radius:10px;padding:2px;gap:2px;flex:0 0 auto}
+  .seg button{font-size:11px;font-weight:700;padding:5px 8px;border-radius:8px;color:#6b7a75}
+  .seg button.on[data-v="present"]{background:var(--primary);color:#fff}
+  .seg button.on[data-v="late"]{background:var(--amber);color:#fff}
+  .seg button.on[data-v="absent"]{background:var(--danger);color:#fff}
+  .pills{display:flex;gap:8px}
+  .pill{flex:1;background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px;text-align:center;box-shadow:var(--shadow)}
+  .pill b{display:block;font-size:17px;font-weight:800}
+  .pill span{font-size:11px;color:var(--muted)}
+
+  /* ---------- grades ---------- */
+  .grade-row{display:flex;align-items:center;gap:10px;padding:9px 13px;border-bottom:1px solid #f0f4f1}
+  .grade-row:last-child{border-bottom:0}
+  .score{display:flex;align-items:center;gap:4px;background:#f6f9f7;border:1px solid var(--line);border-radius:10px;padding:4px 8px}
+  .score input{width:54px;border:0;background:transparent;outline:0;text-align:center;font-weight:800;font-size:15px}
+  .score span{font-size:11px;color:var(--muted)}
+
+  /* ---------- subscription ---------- */
+  .money{font-weight:800}
+  .totals{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .tot{border-radius:15px;padding:13px;border:1px solid var(--line);background:#fff;box-shadow:var(--shadow)}
+  .tot b{display:block;font-size:19px;font-weight:800;margin-top:3px}
+  .tot span{font-size:11.5px;color:var(--muted)}
+
+  /* ---------- bottom nav ---------- */
+  .nav{
+    position:fixed;bottom:0;left:50%;transform:translateX(-50%);
+    width:100%;max-width:430px;background:#fff;border-top:1px solid var(--line);
+    display:grid;grid-template-columns:repeat(5,1fr);
+    padding:7px 4px calc(7px + env(safe-area-inset-bottom));
+    z-index:40;box-shadow:0 -6px 20px rgba(16,40,32,.06);
+  }
+  .nav button{display:flex;flex-direction:column;align-items:center;gap:3px;color:#8b9893;font-size:10.5px;font-weight:700;padding:3px 0;border-radius:10px}
+  .nav button svg{width:21px;height:21px}
+  .nav button.on{color:var(--primary)}
+  .nav button.on .dot{opacity:1}
+  .dot{width:4px;height:4px;border-radius:50%;background:var(--primary);opacity:0}
+
+  /* ---------- login ---------- */
+  .login{min-height:100vh;display:flex;flex-direction:column;justify-content:flex-start;padding:0 0 24px;gap:0;background:var(--bg)}
+  .login .head{text-align:center;color:#fff;padding:74px 24px 66px;
+    background:linear-gradient(160deg,#0f5f4d 0%,#137a62 100%);border-radius:0 0 26px 26px}
+  .login .logo.big{width:64px;height:64px;border-radius:20px;font-size:29px;margin:0 auto 12px}
+  .login .head h1{font-size:22px;font-weight:800}
+  .login .head p{font-size:13px;opacity:.85;margin-top:4px}
+  .login-card{padding:18px;border-radius:18px;display:flex;flex-direction:column;gap:10px;margin:-34px 18px 0}
+  .login-card label{font-size:12.5px;font-weight:700;color:var(--muted)}
+  .field{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:12px;padding:11px 12px;background:#f8faf9}
+  .field input{border:0;outline:0;background:transparent;flex:1;font-size:15px}
+  .login .hint{font-size:11.5px;color:var(--muted);text-align:center;line-height:1.7}
+  .login .foot{text-align:center;font-size:11.5px;color:#7d8a85;margin-top:2px}
+
+  /* ---------- misc ---------- */
+  .divider{height:1px;background:var(--line);margin:2px 0}
+  .kv{display:flex;justify-content:space-between;align-items:center;padding:9px 0;border-bottom:1px solid #f0f4f1;font-size:13.5px}
+  .kv:last-child{border-bottom:0}
+  .toast{
+    position:fixed;bottom:96px;left:50%;transform:translateX(-50%) translateY(14px);
+    background:#12211d;color:#fff;border-radius:12px;padding:10px 16px;font-size:13px;font-weight:600;
+    opacity:0;pointer-events:none;transition:.22s;z-index:60;white-space:nowrap;
+  }
+  .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  .saved-bar{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;
+    background:#fff;border-top:1px solid var(--line);padding:10px 14px calc(10px + env(safe-area-inset-bottom));z-index:45}
+  .content.with-bar{padding-bottom:150px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ------------------------------------------------------------------
+   بيانات تجريبية (وهمية) — تُستبدل لاحقاً بقاعدة بيانات حقيقية
+------------------------------------------------------------------ */
+const CLASSES = [
+  { id:0, name:'أولى ثانوي / أ', short:'أولى أ' },
+  { id:1, name:'ثانية ثانوي / ب', short:'ثانية ب' },
+  { id:2, name:'ثالثة ثانوي / ج', short:'ثالثة ج' }
+];
+
+const PALETTE = ['#0f5f4d','#2b6ca3','#8a5a2b','#6d4b8f','#1d7a74','#a34a5c','#3f6b35','#4a5c8a'];
+
+const STUDENTS = [
+  { id:1,  name:'مارك ماجد',        cls:0, phone:'0100 123 4567', att:96, avg:18.4, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:2,  name:'بيشوي سمير',       cls:0, phone:'0111 224 8890', att:88, avg:16.2, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:3,  name:'مينا رامي',        cls:0, phone:'0122 337 1145', att:92, avg:17.6, sub:'late', due:250, until:'نوفمبر 2026' },
+  { id:4,  name:'كيرلس عاطف',       cls:0, phone:'0106 448 2213', att:75, avg:13.8, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:5,  name:'أبانوب نبيل',      cls:0, phone:'0128 559 3341', att:98, avg:19.2, sub:'paid', due:0,   until:'يناير 2027' },
+  { id:6,  name:'ماريو هاني',       cls:0, phone:'0114 660 7782', att:84, avg:15.4, sub:'late', due:250, until:'نوفمبر 2026' },
+  { id:7,  name:'مريم فادي',        cls:0, phone:'0109 771 4408', att:100,avg:18.9, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:8,  name:'مارينا مجدي',      cls:0, phone:'0127 882 1190', att:90, avg:17.1, sub:'paid', due:0,   until:'ديسمبر 2026' },
+
+  { id:9,  name:'شنودة جمال',       cls:1, phone:'0101 993 5523', att:94, avg:17.8, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:10, name:'فيلوباتير أشرف',   cls:1, phone:'0112 104 6637', att:81, avg:14.6, sub:'late', due:500, until:'أكتوبر 2026' },
+  { id:11, name:'بيتر رأفت',        cls:1, phone:'0123 215 7749', att:89, avg:16.9, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:12, name:'مايكل عماد',       cls:1, phone:'0107 326 8851', att:93, avg:18.1, sub:'paid', due:0,   until:'يناير 2027' },
+  { id:13, name:'إيريني صابر',      cls:1, phone:'0129 437 9962', att:97, avg:18.7, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:14, name:'فيرينا عادل',      cls:1, phone:'0115 548 1073', att:86, avg:15.9, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:15, name:'دميانة يوسف',      cls:1, phone:'0110 659 2184', att:91, avg:17.3, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:16, name:'كارول وليد',       cls:1, phone:'0124 760 3295', att:78, avg:13.2, sub:'paid', due:0,   until:'ديسمبر 2026' },
+
+  { id:17, name:'جون ميشيل',        cls:2, phone:'0102 871 4306', att:95, avg:18.2, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:18, name:'أندرو هاني',       cls:2, phone:'0113 982 5417', att:87, avg:16.4, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:19, name:'مينا أشرف',        cls:2, phone:'0125 193 6528', att:90, avg:17.0, sub:'paid', due:0,   until:'يناير 2027' },
+  { id:20, name:'رامي فؤاد',        cls:2, phone:'0108 204 7639', att:72, avg:12.5, sub:'late', due:250, until:'نوفمبر 2026' },
+  { id:21, name:'مريم سمير',        cls:2, phone:'0126 315 8740', att:99, avg:19.4, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:22, name:'هالة نبيل',        cls:2, phone:'0116 426 9851', att:92, avg:17.5, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:23, name:'بيشوي مجدي',       cls:2, phone:'0111 537 1962', att:85, avg:15.1, sub:'paid', due:0,   until:'ديسمبر 2026' },
+  { id:24, name:'تادرس عاطف',       cls:2, phone:'0128 648 2073', att:88, avg:16.7, sub:'paid', due:0,   until:'ديسمبر 2026' }
+];
+
+const EXAMS = [
+  { id:'u1', name:'الوحدة الأولى', max:20 },
+  { id:'u2', name:'الوحدة الثانية', max:20 },
+  { id:'m1', name:'الشهر',       max:30 }
+];
+
+const state = {
+  screen:'login',
+  tab:'home',
+  studentId:null,
+  q:'',
+  cls:'all',
+  attCls:0,
+  att:{},
+  exam:'u1',
+  grades:{},
+  subFilter:'all'
+};
+
+/* ---------------- helpers ---------------- */
+const byId = id => STUDENTS.find(s => s.id === id);
+const initials = name => name.split(' ')[0].slice(0,1);
+const colorOf = s => PALETTE[(s.id - 1) % PALETTE.length];
+const money = n => n.toLocaleString('en-US') + ' ج.م';
+const classOf = s => CLASSES[s.cls].name;
+const classShort = s => CLASSES[s.cls].short;
+const withCls = c => STUDENTS.filter(s => s.cls === c);
+
+function avatar(s, lg){
+  return '<div class="avatar'+(lg?' lg':'')+'" style="background:'+colorOf(s)+'">'+initials(s.name)+'</div>';
+}
+function subBadge(s){
+  return s.sub === 'paid'
+    ? '<span class="badge ok">مدفوع</span>'
+    : '<span class="badge late">متأخر '+money(s.due)+'</span>';
+}
+
+/* attendance defaults for today's session */
+function attFor(id){
+  if(state.att[id]) return state.att[id];
+  return null;
+}
+function attStatus(id){
+  if(state.att[id]) return state.att[id];
+  if(id === 4) return 'absent';
+  if(id === 6) return 'late';
+  return 'present';
+}
+function gradeFor(id){
+  if(state.grades[id] != null) return state.grades[id];
+  return Math.round(byId(id).avg * 10) / 10;
+}
+
+/* ---------------- icons ---------------- */
+const CHEV = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m14 6-6 6 6 6"/></svg>';
+const ICON = {
+  home:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20c.6-3.4 3.1-5.4 6.2-5.4s5.6 2 6.2 5.4"/><path d="M16.5 5.2a3.2 3.2 0 0 1 0 6"/><path d="M18 14.9c2 .6 3.4 2.4 3.7 5.1"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="3"/><path d="M8 3v3.5M16 3v3.5"/><path d="m8.4 13.6 2.4 2.4 4.8-4.8"/></svg>',
+  chart:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>',
+  wallet:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="6" width="18" height="13" rx="3"/><path d="M3 10h18"/><circle cx="17" cy="14.5" r="1.2"/></svg>',
+  search:'<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="#8b9893" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.6-3.6"/></svg>',
+  back:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 5 7 7-7 7"/></svg>',
+  bell:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M18 15.5V11a6 6 0 1 0-12 0v4.5L4.5 18h15z"/><path d="M10 21h4"/></svg>',
+  phone:'<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3.5h3l1.6 4-2 1.4a11 11 0 0 0 5.5 5.5l1.4-2 4 1.6v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4 5.7 2 2 0 0 1 6 3.5z"/></svg>',
+  wa:'<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm0 2a8 8 0 1 1-4.2 14.8l-.4-.2-2.7.7.7-2.6-.2-.4A8 8 0 0 1 12 4z"/><path d="M9 8.2c-.3 0-.6.1-.8.4-.4.4-.6.9-.5 1.5.2 1.3 1 2.6 2 3.5 1 .9 2.2 1.5 3.4 1.6.6.1 1.1-.1 1.5-.5.3-.3.4-.7.3-1l-1.6-.8-.6.6c-.9-.4-1.7-1.2-2.1-2.1l.6-.6-.8-1.6c-.2-.1-.5-.1-.8-.1z"/></svg>'
+};
+
+/* ---------------- views ---------------- */
+function navBar(){
+  const items = [
+    ['home','الرئيسية',ICON.home],
+    ['students','الطلاب',ICON.users],
+    ['attendance','الحضور',ICON.check],
+    ['grades','الدرجات',ICON.chart],
+    ['subs','الاشتراكات',ICON.wallet]
+  ];
+  return '<nav class="nav">' + items.map(([k,label,icon]) =>
+    '<button data-action="tab" data-tab="'+k+'" class="'+(state.tab===k?'on':'')+'">'+icon+'<span>'+label+'</span><i class="dot"></i></button>'
+  ).join('') + '</nav>';
+}
+
+function appbar(){
+  if(state.tab === 'students' && state.studentId){
+    const s = byId(state.studentId);
+    return '<header class="appbar slim">'+
+      '<button class="icon-btn" data-action="back">'+ICON.back+'</button>'+
+      '<div class="title">'+s.name+'</div>'+
+      '<button class="icon-btn" data-action="noop">'+ICON.bell+'</button>'+
+    '</header>';
+  }
+  const titles = { home:null, students:'الطلاب', attendance:'الحضور', grades:'الدرجات', subs:'الاشتراكات' };
+  if(state.tab === 'home'){
+    return '<header class="appbar">'+
+      '<div class="logo">م</div>'+
+      '<div class="brand-txt"><h1>مستر ميخائيل</h1><p>إدارة الطلاب · الثانوي</p></div>'+
+      '<button class="icon-btn" data-action="noop">'+ICON.bell+'</button>'+
+    '</header>';
+  }
+  const subs = {
+    students: STUDENTS.length+' طالب · '+CLASSES.length+' مجموعات',
+    attendance: 'الجلسة 12 · الأربعاء 23 ديسمبر',
+    grades: EXAMS.find(e=>e.id===state.exam).name+' · من '+EXAMS.find(e=>e.id===state.exam).max,
+    subs: 'ديسمبر 2026'
+  };
+  return '<header class="appbar slim">'+
+    '<div class="title">'+titles[state.tab]+'</div>'+
+    '<div class="sub">'+subs[state.tab]+'</div>'+
+  '</header>';
+}
+
+function loginView(){
+  return '<div class="login">'+
+    '<div class="head">'+
+      '<div class="logo big">م</div>'+
+      '<h1>مستر ميخائيل</h1>'+
+      '<p>إدارة الطلاب والحضور والدرجات والاشتراكات</p>'+
+    '</div>'+
+    '<div class="card login-card">'+
+      '<label>كلمة السر</label>'+
+      '<div class="field"><input type="password" id="pin" placeholder="••••••" value="1234" data-input="pin"><button class="tiny muted" data-action="show-pin" style="font-weight:700">إظهار</button></div>'+
+      '<button class="btn primary block" data-action="login">دخول</button>'+
+      '<p class="hint">نسخة أولى للمعاينة — البيانات المعروضة وهمية ولا تُحفظ على السيرفر.</p>'+
+    '</div>'+
+    '<p class="foot">الدخول للمعلم فقط</p>'+
+  '</div>';
+}
+
+function homeView(){
+  const total = STUDENTS.length;
+  const presentToday = 21;
+  const late = STUDENTS.filter(s=>s.sub==='late');
+  const avgAll = (STUDENTS.reduce((a,s)=>a+s.avg,0)/total).toFixed(1);
+  return '<div class="content">'+
+    '<div class="greet"><h2>أهلاً مستر ميخائيل</h2><p>الأربعاء 23 ديسمبر · جلسة واحدة اليوم الساعة 6:00 م</p></div>'+
+    '<div class="trial">وضع المعاينة · البيانات وهمية لتجربة الشكل فقط</div>'+
+    '<div class="stats">'+
+      '<div class="stat"><div class="k">'+ICON.users+' الطلاب</div><div class="v num">'+total+'</div><div class="d muted">في '+CLASSES.length+' مجموعات</div></div>'+
+      '<div class="stat"><div class="k">'+ICON.check+' حضور اليوم</div><div class="v num"><span dir="ltr">'+presentToday+' / '+total+'</span></div><div class="d up">نسبة الحضور 87%</div></div>'+
+      '<div class="stat"><div class="k">'+ICON.wallet+' متأخرات</div><div class="v num">'+late.length+'</div><div class="d down">'+money(late.reduce((a,s)=>a+s.due,0))+' مستحقة</div></div>'+
+      '<div class="stat"><div class="k">'+ICON.chart+' متوسط الدرجات</div><div class="v num"><span dir="ltr">'+avgAll+' / 20</span></div><div class="d up">آخر امتحان</div></div>'+
+    '</div>'+
+    '<div class="session">'+
+      '<span class="tag">جلسة اليوم</span>'+
+      '<h3>'+CLASSES[0].name+'</h3>'+
+      '<div class="meta">6:00 م – 7:30 م · 8 طلاب · القاعة الصغرى</div>'+
+      '<button class="btn" data-action="start-att">ابدأ تسجيل الحضور</button>'+
+    '</div>'+
+    '<div class="section-title"><span>متأخرات الاشتراك</span><button class="link" data-action="tab" data-tab="subs">الكل</button></div>'+
+    '<div class="list">'+ late.map(s =>
+      '<div class="srow">'+avatar(s)+
+        '<div class="who"><b>'+s.name+'</b><span>'+classOf(s)+' · حتى '+s.until+'</span></div>'+
+        '<div style="text-align:left"><div class="badge late">'+money(s.due)+'</div>'+
+        '<div><button class="link" data-action="collect" data-id="'+s.id+'">تحصيل</button></div></div>'+
+      '</div>').join('') +
+    '</div>'+
+    '<div class="card">'+
+      '<div class="between"><b style="font-size:14px">آخر امتحان</b><span class="tiny muted">الوحدة الأولى · من 20</span></div>'+
+      '<div class="between" style="margin-top:8px">'+
+        '<div><div class="v num" style="font-size:22px;font-weight:800">16.4</div><div class="tiny muted">متوسط المجموعة</div></div>'+
+        '<div><div class="num" style="font-size:15px;font-weight:800">19.2</div><div class="tiny muted">أعلى درجة</div></div>'+
+        '<div><div class="num" style="font-size:15px;font-weight:800">12.5</div><div class="tiny muted">أقل درجة</div></div>'+
+        '<button class="btn soft sm" data-action="tab" data-tab="grades">التفاصيل</button>'+
+      '</div>'+
+    '</div>'+
+  '</div>';
+}
+
+function studentsView(){
+  const q = state.q.trim();
+  let list = STUDENTS.filter(s => (state.cls === 'all' || s.cls === state.cls) && (!q || s.name.includes(q) || s.phone.replace(/ /g,'').includes(q.replace(/ /g,''))));
+  return '<div class="content">'+
+    '<div class="search">'+ICON.search+'<input placeholder="ابحث بالاسم أو رقم الموبايل" value="'+q.replace(/"/g,'&quot;')+'" data-input="q"></div>'+
+    '<div class="chips">'+
+      '<button class="chip '+(state.cls==='all'?'on':'')+'" data-action="cls" data-cls="all">الكل ('+STUDENTS.length+')</button>'+
+      CLASSES.map(c => '<button class="chip '+(state.cls===c.id?'on':'')+'" data-action="cls" data-cls="'+c.id+'">'+c.short+' ('+withCls(c.id).length+')</button>').join('')+
+    '</div>'+
+    '<div class="list">'+ list.map(s =>
+      '<button class="srow" data-action="open" data-id="'+s.id+'">'+avatar(s)+
+        '<div class="who"><b>'+s.name+'</b><span>'+classShort(s)+' · <span dir="ltr">'+s.phone+'</span></span></div>'+
+        subBadge(s)+
+        '<span class="chev">'+CHEV+'</span>'+
+      '</button>').join('') +
+      (list.length ? '' : '<div style="padding:22px;text-align:center" class="muted small">مفيش طالب بالاسم ده</div>')+
+    '</div>'+
+    '<p class="tiny muted" style="text-align:center">'+list.length+' طالب معروض من '+STUDENTS.length+'</p>'+
+  '</div>';
+}
+
+function studentView(){
+  const s = byId(state.studentId);
+  const history = [
+    { d:'18 ديسمبر', st:'present' },
+    { d:'11 ديسمبر', st:'present' },
+    { d:'4 ديسمبر',  st: s.att < 90 ? 'absent' : 'present' },
+    { d:'27 نوفمبر', st:'present' }
+  ];
+  const stLabel = { present:'حاضر', absent:'غائب', late:'متأخر' };
+  return '<div class="content">'+
+    '<div class="card" style="text-align:center;padding-top:18px">'+
+      '<div style="display:flex;justify-content:center">'+avatar(s,true)+'</div>'+
+      '<h3 style="font-size:18px;margin-top:10px">'+s.name+'</h3>'+
+      '<p class="small muted">'+classOf(s)+' · كود '+String(1000+s.id)+'</p>'+
+      '<div class="row" style="justify-content:center;margin-top:10px">'+
+        '<a class="btn ghost sm" href="tel:'+s.phone.replace(/ /g,'')+'">'+ICON.phone+' اتصال</a>'+
+        '<a class="btn soft sm" href="https://wa.me/2'+s.phone.replace(/ /g,'')+'">'+ICON.wa+' واتساب</a>'+
+      '</div>'+
+      '<p class="tiny muted" style="margin-top:8px" dir="ltr">'+s.phone+'</p>'+
+    '</div>'+
+    '<div class="stats" style="grid-template-columns:1fr 1fr 1fr">'+
+      '<div class="stat"><div class="k">حضور</div><div class="v num" style="font-size:19px">'+s.att+'%</div></div>'+
+      '<div class="stat"><div class="k">متوسط</div><div class="v num" style="font-size:19px">'+s.avg+'</div></div>'+
+      '<div class="stat"><div class="k">الحالة</div><div class="v" style="font-size:14px;margin-top:7px">'+(s.sub==='paid'?'<span class="badge ok">مدفوع</span>':'<span class="badge late">متأخر</span>')+'</div></div>'+
+    '</div>'+
+    '<div class="card">'+
+      '<div class="between"><b style="font-size:14px">الاشتراك</b>'+(s.sub==='paid'?'<span class="badge ok">مدفوع حتى '+s.until+'</span>':'<span class="badge late">'+money(s.due)+'</span>')+'</div>'+
+      '<div class="kv" style="margin-top:6px"><span class="muted">الشهر</span><span>ديسمبر 2026</span></div>'+
+      '<div class="kv"><span class="muted">القيمة</span><span class="money">250 ج.م</span></div>'+
+      (s.sub==='late' ? '<button class="btn primary block" style="margin-top:10px" data-action="collect" data-id="'+s.id+'">تسجيل تحصيل '+money(s.due)+'</button>' : '')+
+    '</div>'+
+    '<div class="section-title"><span>آخر الجلسات</span><span class="tiny muted">'+history.length+' من 12</span></div>'+
+    '<div class="list">'+ history.map(h =>
+      '<div class="att-row"><div class="who" style="flex:1"><b style="font-size:13.5px">'+h.d+'</b></div>'+
+      '<span class="badge '+(h.st==='present'?'ok':h.st==='late'?'mid':'late')+'">'+stLabel[h.st]+'</span></div>').join('')+
+    '</div>'+
+    '<div class="section-title"><span>الدرجات</span><button class="link" data-action="tab" data-tab="grades">كل الدرجات</button></div>'+
+    '<div class="list">'+
+      '<div class="grade-row"><div style="flex:1"><b style="font-size:13.5px">الوحدة الأولى</b><div class="tiny muted">12 ديسمبر</div></div><div class="badge ok">'+s.avg+' / 20</div></div>'+
+      '<div class="grade-row"><div style="flex:1"><b style="font-size:13.5px">الوحدة الثانية</b><div class="tiny muted">لم تُصحح</div></div><div class="badge mid">—</div></div>'+
+    '</div>'+
+  '</div>';
+}
+
+function attendanceView(){
+  const list = withCls(state.attCls);
+  const counts = { present:0, late:0, absent:0 };
+  list.forEach(s => counts[attStatus(s.id)]++);
+  return '<div class="content with-bar">'+
+    '<div class="chips">'+ CLASSES.map(c =>
+      '<button class="chip '+(state.attCls===c.id?'on':'')+'" data-action="att-cls" data-cls="'+c.id+'">'+c.short+'</button>').join('')+'</div>'+
+    '<div class="pills">'+
+      '<div class="pill"><b class="num" style="color:var(--primary)">'+counts.present+'</b><span>حاضر</span></div>'+
+      '<div class="pill"><b class="num" style="color:var(--amber)">'+counts.late+'</b><span>متأخر</span></div>'+
+      '<div class="pill"><b class="num" style="color:var(--danger)">'+counts.absent+'</b><span>غائب</span></div>'+
+    '</div>'+
+    '<div class="list">'+ list.map(s => {
+      const st = attStatus(s.id);
+      return '<div class="att-row">'+avatar(s)+
+        '<div class="who" style="flex:1;min-width:0"><b style="font-size:13.5px;display:block">'+s.name+'</b><span class="tiny muted" dir="ltr">'+s.phone+'</span></div>'+
+        '<div class="seg">'+
+          '<button data-action="att" data-id="'+s.id+'" data-v="present" data-val="present" class="'+(st==='present'?'on':'')+'">حاضر</button>'+
+          '<button data-action="att" data-id="'+s.id+'" data-v="late" data-val="late" class="'+(st==='late'?'on':'')+'">متأخر</button>'+
+          '<button data-action="att" data-id="'+s.id+'" data-v="absent" data-val="absent" class="'+(st==='absent'?'on':'')+'">غائب</button>'+
+        '</div>'+
+      '</div>';
+    }).join('') + '</div>'+
+    '<p class="tiny muted" style="text-align:center">الجلسة 12 · الأربعاء 23 ديسمبر · 6:00 م</p>'+
+    '<div class="saved-bar"><button class="btn primary block" data-action="save-att">حفظ الحضور ('+list.length+' طالب)</button></div>'+
+  '</div>';
+}
+
+function gradesView(){
+  const exam = EXAMS.find(e => e.id === state.exam);
+  const list = withCls(state.attCls);
+  const vals = list.map(s => gradeFor(s.id));
+  const avg = (vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1);
+  return '<div class="content with-bar">'+
+    '<div class="chips">'+ EXAMS.map(e =>
+      '<button class="chip '+(state.exam===e.id?'on':'')+'" data-action="exam" data-exam="'+e.id+'">'+e.name+' (من '+e.max+')</button>').join('')+'</div>'+
+    '<div class="chips">'+ CLASSES.map(c =>
+      '<button class="chip '+(state.attCls===c.id?'on':'')+'" data-action="att-cls" data-cls="'+c.id+'">'+c.short+'</button>').join('')+'</div>'+
+    '<div class="pills">'+
+      '<div class="pill"><b class="num">'+avg+'</b><span>المتوسط</span></div>'+
+      '<div class="pill"><b class="num" style="color:var(--primary)">'+Math.max.apply(null,vals)+'</b><span>أعلى درجة</span></div>'+
+      '<div class="pill"><b class="num" style="color:var(--danger)">'+Math.min.apply(null,vals)+'</b><span>أقل درجة</span></div>'+
+    '</div>'+
+    '<div class="list">'+ list.map(s =>
+      '<div class="grade-row">'+avatar(s)+
+        '<div class="who" style="flex:1;min-width:0"><b style="font-size:13.5px;display:block">'+s.name+'</b><span class="tiny muted">'+classShort(s)+'</span></div>'+
+        '<div class="score" dir="ltr"><input type="number" inputmode="decimal" min="0" max="'+exam.max+'" value="'+gradeFor(s.id)+'" data-input="grade" data-id="'+s.id+'"><span>/ '+exam.max+'</span></div>'+
+      '</div>').join('') + '</div>'+
+    '<div class="saved-bar"><button class="btn primary block" data-action="save-grades">حفظ الدرجات</button></div>'+
+  '</div>';
+}
+
+function subsView(){
+  const late = STUDENTS.filter(s => s.sub === 'late');
+  const paid = STUDENTS.filter(s => s.sub === 'paid');
+  const list = state.subFilter === 'late' ? late : state.subFilter === 'paid' ? paid : STUDENTS;
+  const collected = paid.length * 250;
+  return '<div class="content">'+
+    '<div class="totals">'+
+      '<div class="tot"><span>محصّل هذا الشهر</span><b class="num" style="color:var(--primary)">'+money(collected)+'</b></div>'+
+      '<div class="tot"><span>متأخرات مستحقة</span><b class="num" style="color:var(--danger)">'+money(late.reduce((a,s)=>a+s.due,0))+'</b></div>'+
+    '</div>'+
+    '<div class="chips">'+
+      '<button class="chip '+(state.subFilter==='all'?'on':'')+'" data-action="sub-filter" data-f="all">الكل ('+STUDENTS.length+')</button>'+
+      '<button class="chip '+(state.subFilter==='paid'?'on':'')+'" data-action="sub-filter" data-f="paid">مدفوع ('+paid.length+')</button>'+
+      '<button class="chip '+(state.subFilter==='late'?'on':'')+'" data-action="sub-filter" data-f="late">متأخر ('+late.length+')</button>'+
+    '</div>'+
+    '<div class="list">'+ list.map(s =>
+      '<div class="srow">'+avatar(s)+
+        '<div class="who"><b>'+s.name+'</b><span>'+classShort(s)+' · '+(s.sub==='paid' ? 'حتى '+s.until : 'متأخر من '+s.until)+'</span></div>'+
+        '<div style="text-align:left">'+subBadge(s)+
+          (s.sub==='late' ? '<div><button class="link" data-action="collect" data-id="'+s.id+'">تحصيل</button></div>' : '')+
+        '</div>'+
+      '</div>').join('') + '</div>'+
+    '<p class="tiny muted" style="text-align:center">الاشتراك الشهري 250 ج.م · يُحصّل أول كل شهر</p>'+
+  '</div>';
+}
+
+/* ---------------- render ---------------- */
+function render(){
+  const app = document.getElementById('app');
+  if(state.screen === 'login'){ app.innerHTML = loginView(); return; }
+  let body;
+  if(state.tab === 'home') body = homeView();
+  else if(state.tab === 'students') body = state.studentId ? studentView() : studentsView();
+  else if(state.tab === 'attendance') body = attendanceView();
+  else if(state.tab === 'grades') body = gradesView();
+  else body = subsView();
+  app.innerHTML = appbar() + body + navBar();
+  if(state.tab === 'attendance' || state.tab === 'grades'){
+    // keep the save bar visible above the nav
+    const bar = app.querySelector('.saved-bar');
+    if(bar) bar.style.bottom = '64px';
+  }
+}
+
+let toastTimer;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>t.classList.remove('show'), 1900);
+}
+
+/* ---------------- events ---------------- */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-action]');
+  if(!el) return;
+  const a = el.dataset.action;
+  if(a === 'show-pin'){
+    const i = document.getElementById('pin');
+    if(i){ i.type = i.type === 'password' ? 'text' : 'password'; el.textContent = i.type === 'password' ? 'إظهار' : 'إخفاء'; }
+    return;
+  }
+  if(a === 'login'){ state.screen = 'app'; render(); toast('أهلاً مستر ميخائيل'); return; }
+  if(a === 'tab'){ state.tab = el.dataset.tab; state.studentId = null; render(); window.scrollTo(0,0); return; }
+  if(a === 'open'){ state.studentId = Number(el.dataset.id); render(); window.scrollTo(0,0); return; }
+  if(a === 'back'){ state.studentId = null; render(); return; }
+  if(a === 'cls'){ state.cls = el.dataset.cls === 'all' ? 'all' : Number(el.dataset.cls); render(); return; }
+  if(a === 'att-cls'){ state.attCls = Number(el.dataset.cls); render(); return; }
+  if(a === 'att'){ state.att[Number(el.dataset.id)] = el.dataset.val; render(); return; }
+  if(a === 'exam'){ state.exam = el.dataset.exam; render(); return; }
+  if(a === 'sub-filter'){ state.subFilter = el.dataset.f; render(); return; }
+  if(a === 'collect'){
+    const s = byId(Number(el.dataset.id));
+    s.sub = 'paid'; s.due = 0; s.until = 'ديسمبر 2026';
+    render(); toast('تم تسجيل تحصيل '+s.name); return;
+  }
+  if(a === 'save-att'){ toast('تم حفظ حضور '+withCls(state.attCls).length+' طالب'); return; }
+  if(a === 'save-grades'){ toast('تم حفظ الدرجات'); return; }
+  if(a === 'start-att'){ state.tab = 'attendance'; render(); window.scrollTo(0,0); return; }
+});
+
+document.addEventListener('input', e => {
+  const el = e.target;
+  if(el.dataset.input === 'q'){
+    state.q = el.value;
+    const pos = el.selectionStart;
+    render();
+    const again = document.querySelector('[data-input="q"]');
+    if(again){ again.focus(); try{ again.setSelectionRange(pos,pos); }catch(_){} }
+    return;
+  }
+  if(el.dataset.input === 'grade'){
+    const v = parseFloat(el.value);
+    state.grades[Number(el.dataset.id)] = isNaN(v) ? 0 : v;
+    return;
+  }
+});
+
+/* ---------------- deep links for preview/screenshots ----------------
+   ?demo=home | students | student&id=3 | attendance | grades | subs
+------------------------------------------------------------------- */
+(function initFromUrl(){
+  const p = new URLSearchParams(location.search);
+  const demo = p.get('demo');
+  if(!demo) return;
+  state.screen = 'app';
+  if(demo === 'student'){ state.tab = 'students'; state.studentId = Number(p.get('id') || 1); }
+  else if(['home','students','attendance','grades','subs'].includes(demo)){ state.tab = demo; }
+})();
+
+render();
+</script>
+</body>
+</html>
