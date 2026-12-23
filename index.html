@@ -141,7 +141,7 @@
   .avatar.lg{width:64px;height:64px;font-size:23px;border-radius:20px}
   .srow .who{flex:1;min-width:0}
   .srow .who b{display:block;font-size:14.5px;font-weight:700}
-  .srow .who span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px}
+  .srow .who>span{display:block;font-size:11.5px;color:var(--muted);margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .badge{font-size:11px;font-weight:700;border-radius:999px;padding:3px 9px;white-space:nowrap}
   .badge.ok{background:var(--primary-soft);color:#0d5a48}
   .badge.late{background:var(--danger-soft);color:#a3392f}
@@ -297,7 +297,7 @@ function avatar(s, lg){
 function subBadge(s){
   return s.sub === 'paid'
     ? '<span class="badge ok">مدفوع</span>'
-    : '<span class="badge late">متأخر '+money(s.due)+'</span>';
+    : '<span class="badge late">متأخر</span><div class="tiny muted" style="margin-top:3px;font-weight:700">'+money(s.due)+'</div>';
 }
 
 /* attendance defaults for today's session */
